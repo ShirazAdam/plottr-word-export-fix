@@ -80,7 +80,7 @@ namespace Plottr.WordExportFix.Services
         {
             var newDoc = new Document()
             {
-                DocumentId = FilePath.Replace(".docx", " (fixed).docx"),
+                DocumentId = FilePath.Replace(".docx", $" (fixed at {DateTime.UtcNow:HHmmss-ddMMyyyy}).docx"),
                 Body = _document.Body,
                 DocumentStyle = _document.DocumentStyle,
                 ETag = _document.ETag,
