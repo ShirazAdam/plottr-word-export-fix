@@ -23,6 +23,12 @@ namespace Plottr.WordExportFix.Services
 
         private Document _document;
 
+        private const string PathToClientSecretJson = "path/to/client_secret.json";
+
+        private const string User = "user";
+
+        private const string JsonToken = "token.json";
+
         public async Task ReadCorruptFile()
         {
             var openPicker = new FileOpenPicker(new WindowId())
@@ -41,16 +47,17 @@ namespace Plottr.WordExportFix.Services
                 FilePath = result.Path;
 
                 UserCredential credential;
-                await using (var stream = new FileStream("path/to/client_secret.json", FileMode.Open, FileAccess.Read))
+
+                await using (var stream = new FileStream(PathToClientSecretJson, FileMode.Open, FileAccess.Read))
                 {
                     var googleClientSecrets = await GoogleClientSecrets.FromStreamAsync(stream);
 
                     credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
                         googleClientSecrets.Secrets,
                         [DocsService.Scope.Documents],
-                        "user",
+                        User,
                         CancellationToken.None,
-                        new FileDataStore("token.json", true));
+                        new FileDataStore(JsonToken, true));
                 }
 
                 _service = new DocsService(new BaseClientService.Initializer
