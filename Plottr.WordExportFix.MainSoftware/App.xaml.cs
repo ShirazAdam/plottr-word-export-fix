@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Plottr.WordExportFix.MainSoftware.ViewModels;
-using Plottr.WordExportFix.ServiceContract;
+using Plottr.WordExportFix.ServiceContracts;
 using Plottr.WordExportFix.Services;
 using System;
 

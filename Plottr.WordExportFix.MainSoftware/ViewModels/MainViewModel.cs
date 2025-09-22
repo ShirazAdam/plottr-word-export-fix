@@ -1,30 +1,15 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using Plottr.WordExportFix.MainSoftware.Models;
-using Plottr.WordExportFix.ServiceContract;
+using Plottr.WordExportFix.ServiceContracts;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Input;
+using System.Threading.Tasks;
 
 namespace Plottr.WordExportFix.MainSoftware.ViewModels
 {
     public sealed class MainViewModel : INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler? PropertyChanged;
-
-        private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-        //private bool Set<T>(ref T storage, T value, [CallerMemberName] string? propertyName = null)
-        //{
-        //    if (Equals(storage, value))
-        //    {
-        //        return false;
-        //    }
-
-        //    storage = value;
-        //    OnPropertyChanged(propertyName);
-        //    return true;
-        //}
 
         public string? FileLocationTextBox
         {
@@ -46,10 +31,7 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
             }
         }
 
-        public ICommand BrowseButtonCommand { get; set; }
-
-        private MainModel _model = new();
-        private readonly IGoogleDocs _googleDocs;
+        public IAsyncRelayCommand BrowseButtonCommand { get; set; }
 
         public MainModel Model
         {
@@ -64,18 +46,29 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
             }
         }
 
+        private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+
+        private MainModel _model = new();
+
+        private readonly IGoogleDocs _googleDocs;
+
         public MainViewModel(IGoogleDocs googleDocs)
         {
-            BrowseButtonCommand = new RelayCommand(BrowseButton);
+            BrowseButtonCommand = new AsyncRelayCommand(BrowseButton);
             _googleDocs = googleDocs;
         }
 
-        private void BrowseButton()
+        private async Task BrowseButton()
         {
-            _googleDocs.ReadCorruptFile();
-            ProgressTextBlock = "File processed. Saving fixed file...";
+            await _googleDocs.ReadCorruptFile();
+            ProgressTextBlock = _googleDocs.Status ? "File read..." : "Failed to read file...";
 
-            _googleDocs.SaveFixedFile();
+            if (!_googleDocs.Status) return;
+
+            FileLocationTextBox = _googleDocs.FilePath;
+
+            await _googleDocs.SaveFixedFile();
             ProgressTextBlock = "Fixed file saved.";
         }
     }

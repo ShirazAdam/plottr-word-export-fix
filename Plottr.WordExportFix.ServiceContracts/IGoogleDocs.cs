@@ -1,8 +1,14 @@
-namespace Plottr.WordExportFix.ServiceContract;
+using System.Threading.Tasks;
+
+namespace Plottr.WordExportFix.ServiceContracts;
 
 public interface IGoogleDocs
 {
-    void ReadCorruptFile();
+    bool Status { get; set; }
 
-    void SaveFixedFile();
+    string FilePath { get; set; }
+
+    Task ReadCorruptFile();
+
+    Task SaveFixedFile();
 }
