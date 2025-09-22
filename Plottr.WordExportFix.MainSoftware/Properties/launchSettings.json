@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Plottr.WordExportFix.MainSoftware (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Plottr.WordExportFix.MainSoftware (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
