@@ -45,12 +45,12 @@ namespace Plottr.WordExportFix.Services
                 {
                     var googleClientSecrets = await GoogleClientSecrets.FromStreamAsync(stream);
 
-                    credential = GoogleWebAuthorizationBroker.AuthorizeAsync(
+                    credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
                         googleClientSecrets.Secrets,
                         [DocsService.Scope.Documents],
                         "user",
                         CancellationToken.None,
-                        new FileDataStore("token.json", true)).Result;
+                        new FileDataStore("token.json", true));
                 }
 
                 _service = new DocsService(new BaseClientService.Initializer
