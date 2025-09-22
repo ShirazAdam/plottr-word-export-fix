@@ -39,7 +39,6 @@ namespace Plottr.WordExportFix.Services
             {
                 Status = true;
                 FilePath = result.Path;
-                //var content = await File.ReadAllTextAsync(result.Path);
 
                 UserCredential credential;
                 await using (var stream = new FileStream("path/to/client_secret.json", FileMode.Open, FileAccess.Read))
