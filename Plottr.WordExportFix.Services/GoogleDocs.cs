@@ -59,7 +59,7 @@ namespace Plottr.WordExportFix.Services
                     ApplicationName = "Plottr Word Fix",
                 });
 
-                var document = await _service.Documents.Get(result.Path).ExecuteAsync();
+                var document = await _service.Documents.Get(result.Path).ExecuteAsync(CancellationToken.None);
 
                 _document = document;
             }
