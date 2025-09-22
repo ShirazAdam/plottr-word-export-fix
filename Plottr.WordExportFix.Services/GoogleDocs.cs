@@ -73,9 +73,24 @@ namespace Plottr.WordExportFix.Services
         {
             var newDoc = new Document()
             {
-                DocumentId = FilePath.Replace(".docx", "2.docx"),
+                DocumentId = FilePath.Replace(".docx", " (fixed).docx"),
                 Body = _document.Body,
-                DocumentStyle = _document.DocumentStyle
+                DocumentStyle = _document.DocumentStyle,
+                ETag = _document.ETag,
+                Title = $"{_document.Title} (Fixed)",
+                Footers = _document.Footers,
+                Footnotes = _document.Footnotes,
+                Headers = _document.Headers,
+                InlineObjects = _document.InlineObjects,
+                Lists = _document.Lists,
+                NamedStyles = _document.NamedStyles,
+                PositionedObjects = _document.PositionedObjects,
+                RevisionId = _document.RevisionId,
+                SuggestionsViewMode = _document.SuggestionsViewMode,
+                SuggestedDocumentStyleChanges = _document.SuggestedDocumentStyleChanges,
+                SuggestedNamedStylesChanges = _document.SuggestedNamedStylesChanges,
+                NamedRanges = _document.NamedRanges,
+                Tabs = _document.Tabs
             };
 
             await _service.Documents.Create(newDoc).ExecuteAsync(CancellationToken.None);
