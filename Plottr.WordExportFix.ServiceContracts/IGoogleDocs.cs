@@ -16,4 +16,6 @@ public interface IGoogleDocs
     Task ReadCorruptFile();
 
     Task SaveFixedFile();
+
+    Task ReadSecretsFile();
 }

@@ -18,7 +18,15 @@
                 <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
             </Style>
-            <Style x:Key="CustomBorder" TargetType="ScrollView">
+            <Style x:Key="CustomBorderStyle" TargetType="Border">
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="Black" />
+            </Style>
+            <Style x:Key="CustomScrollViewStyle" TargetType="ScrollView">
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="Black" />
+            </Style>
+            <Style x:Key="CustomStackPanelStyle" TargetType="StackPanel">
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="BorderBrush" Value="Black" />
             </Style>

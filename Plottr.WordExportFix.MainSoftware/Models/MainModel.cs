@@ -7,5 +7,7 @@ namespace Plottr.WordExportFix.MainSoftware.Models
         public string? FileLocation { get; set; }
 
         public StringBuilder Progress { get; set; } = new();
+
+        public string? SecretsLocation { get; set; }
     }
 }

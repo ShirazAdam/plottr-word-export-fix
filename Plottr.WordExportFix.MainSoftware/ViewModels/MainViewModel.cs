@@ -13,6 +13,16 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        public string? SecretsLocationTextBox
+        {
+            get => Model.SecretsLocation;
+            set
+            {
+                Model.SecretsLocation = value;
+                OnPropertyChanged();
+            }
+        }
+
         public string? FileLocationTextBox
         {
             get => Model.FileLocation;
@@ -35,7 +45,10 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
             }
         }
 
-        public IAsyncRelayCommand BrowseButtonCommand { get; set; }
+        public IAsyncRelayCommand BrowseDocumentButtonCommand { get; set; }
+
+        public IAsyncRelayCommand BrowseSecretsButtonCommand { get; set; }
+
 
         public MainModel Model
         {
@@ -61,18 +74,17 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
 
         public MainViewModel(IGoogleDocs googleDocs)
         {
-            BrowseButtonCommand = new AsyncRelayCommand(BrowseButton);
             _googleDocs = googleDocs;
             _googleDocs.WindowId = WindowId;
 
+            BrowseDocumentButtonCommand = new AsyncRelayCommand(BrowseDocument);
+            BrowseSecretsButtonCommand = new AsyncRelayCommand(BrowseSecrets);
         }
 
-        private async Task BrowseButton()
+        private async Task BrowseDocument()
         {
             await _googleDocs.ReadCorruptFile();
             ProgressTextBlock = _googleDocs.Status ? "File read..." : $"Failed to read file... {_googleDocs.ErrorMessage}";
-
-            ProgressTextBlock = Windows.Storage.ApplicationData.Current.LocalFolder.Path;
 
             if (!_googleDocs.Status) return;
 
@@ -81,5 +93,16 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
             await _googleDocs.SaveFixedFile();
             ProgressTextBlock = _googleDocs.Status ? "Fixed file saved." : $"Failed to save file...{_googleDocs.ErrorMessage}";
         }
+
+        private async Task BrowseSecrets()
+        {
+            await _googleDocs.ReadSecretsFile();
+            ProgressTextBlock = _googleDocs.Status ? "File read..." : $"Failed to read file... {_googleDocs.ErrorMessage}";
+
+            if (!_googleDocs.Status) return;
+
+            SecretsLocationTextBox = _googleDocs.FilePath;
+        }
+
     }
 }

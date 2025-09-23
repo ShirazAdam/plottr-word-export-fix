@@ -28,9 +28,11 @@ namespace Plottr.WordExportFix.Services
 
         private Document _document;
 
+        private UserCredential _credential;
+
         //Get from Google Cloud Console
-        private readonly string _pathToClientSecretJson =
-            $"{Windows.Storage.ApplicationData.Current.LocalFolder.Path}/path/to/client_secret.json";
+        private string _pathToClientSecretJson;
+        //$"{Windows.Storage.ApplicationData.Current.LocalFolder.Path}/path/to/client_secret.json";
 
         private const string User = "user";
 
@@ -38,12 +40,15 @@ namespace Plottr.WordExportFix.Services
 
         public async Task ReadCorruptFile()
         {
+            Status = false;
+            FilePath = string.Empty;
+
             var openPicker = new FileOpenPicker(WindowId)
             {
                 SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
                 CommitButtonText = "Choose file",
                 FileTypeFilter = { ".docx", ".doc" },
-                ViewMode = PickerViewMode.List,
+                ViewMode = PickerViewMode.List
             };
 
             var result = await openPicker.PickSingleFileAsync();
@@ -54,13 +59,11 @@ namespace Plottr.WordExportFix.Services
                 {
                     FilePath = result.Path;
 
-                    UserCredential credential;
-
                     await using (var stream = new FileStream(_pathToClientSecretJson, FileMode.Open, FileAccess.Read))
                     {
                         var googleClientSecrets = await GoogleClientSecrets.FromStreamAsync(stream);
 
-                        credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
+                        _credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
                             googleClientSecrets.Secrets,
                             [DocsService.Scope.Documents],
                             User,
@@ -70,7 +73,7 @@ namespace Plottr.WordExportFix.Services
 
                     _service = new DocsService(new BaseClientService.Initializer
                     {
-                        HttpClientInitializer = credential,
+                        HttpClientInitializer = _credential,
                         ApplicationName = "Plottr Word Fix",
                     });
 
@@ -137,6 +140,56 @@ namespace Plottr.WordExportFix.Services
                 Debug.WriteLine(e);
                 ErrorMessage = $"Failed to create a new Microsoft Word document locally using Google Docs service: {e}";
                 Status = false;
+            }
+        }
+
+        public async Task ReadSecretsFile()
+        {
+            Status = false;
+            FilePath = string.Empty;
+
+            var openPicker = new FileOpenPicker(WindowId)
+            {
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                CommitButtonText = "Choose file",
+                FileTypeFilter = { ".json" },
+                ViewMode = PickerViewMode.List,
+            };
+
+            var result = await openPicker.PickSingleFileAsync();
+
+            if (result is not null)
+            {
+                try
+                {
+                    _pathToClientSecretJson = result.Path;
+
+                    await using (var stream = new FileStream(_pathToClientSecretJson, FileMode.Open, FileAccess.Read))
+                    {
+                        var googleClientSecrets = await GoogleClientSecrets.FromStreamAsync(stream);
+
+                        _credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
+                            googleClientSecrets.Secrets,
+                            [DocsService.Scope.Documents],
+                            User,
+                            CancellationToken.None,
+                            new FileDataStore(JsonToken, true));
+                    }
+
+                    Status = true;
+                    FilePath = _pathToClientSecretJson;
+                }
+                catch (Exception e)
+                {
+                    Debug.WriteLine(e);
+                    ErrorMessage = $"Failed to initialise Google Docs service: {e}";
+                    Status = false;
+                }
+            }
+            else
+            {
+                Status = false;
+                ErrorMessage = "No file selected";
             }
         }
     }
