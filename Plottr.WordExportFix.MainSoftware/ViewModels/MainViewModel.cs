@@ -2,6 +2,7 @@
 using Microsoft.UI;
 using Plottr.WordExportFix.MainSoftware.Models;
 using Plottr.WordExportFix.ServiceContracts;
+using System;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -24,10 +25,12 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
 
         public string? ProgressTextBlock
         {
-            get => Model.Progress;
+            get => Model.Progress.ToString();
             set
             {
-                Model.Progress = value;
+                Model.Progress.AppendLine($"{DateTime.UtcNow:HH:mm:ss - dd/MM/yyyy}");
+                Model.Progress.AppendLine(value);
+                Model.Progress.AppendLine();
                 OnPropertyChanged();
             }
         }
@@ -68,6 +71,8 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
         {
             await _googleDocs.ReadCorruptFile();
             ProgressTextBlock = _googleDocs.Status ? "File read..." : $"Failed to read file... {_googleDocs.ErrorMessage}";
+
+            ProgressTextBlock = Windows.Storage.ApplicationData.Current.LocalFolder.Path;
 
             if (!_googleDocs.Status) return;
 

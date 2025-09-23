@@ -7,10 +7,12 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
-    Title="Plottr Export Fix">
+    xmlns:winuiex="using:WinUIEx"
+    Title="Plottr Microsoft Word Export Fix">
 
     <Window.SystemBackdrop>
-        <MicaBackdrop />
+        <!--<MicaBackdrop />-->
+        <winuiex:TransparentTintBackdrop TintColor="White" />
     </Window.SystemBackdrop>
 
     <Grid Padding="10" Margin="10">
@@ -27,12 +29,14 @@
 
         <TextBlock Text="Select file" Grid.Column="0" Grid.Row="0" VerticalAlignment="Center"  HorizontalTextAlignment="Center"/>
 
-        <TextBox Grid.Column="1" Grid.Row="0" Text="{x:Bind MainViewModel.FileLocationTextBox, Mode=TwoWay}" Margin="10, 0, 10, 0" />
+        <TextBox Grid.Column="1" Grid.Row="0" Text="{x:Bind MainViewModel.FileLocationTextBox, Mode=OneWay}" Margin="10, 0, 10, 0" />
 
-        <Button Grid.Column="2" Grid.Row="0" Content="Browse for file" Command="{x:Bind MainViewModel.BrowseButtonCommand, Mode=TwoWay}" Style="{StaticResource CustomButtonStyle}" />
+        <Button Grid.Column="2" Grid.Row="0" Content="Browse for file" Command="{x:Bind MainViewModel.BrowseButtonCommand, Mode=OneWay}" Style="{StaticResource CustomButtonStyle}" />
 
         <Button Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="1" Content="Fix file" Style="{StaticResource CustomButtonStyle}" />
 
-        <TextBlock Grid.ColumnSpan="3" Grid.Column="0" Grid.Row="2" Text="{x:Bind MainViewModel.ProgressTextBlock, Mode=OneWay}" Margin="10" />
+        <ScrollView Grid.Column="0" Grid.ColumnSpan="3" Grid.Row="2" Style="{StaticResource CustomBorder}">
+            <TextBlock Text="{x:Bind MainViewModel.ProgressTextBlock, Mode=OneWay}" Margin="10" />
+        </ScrollView>
     </Grid>
 </Window>

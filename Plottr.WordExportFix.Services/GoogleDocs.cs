@@ -28,7 +28,9 @@ namespace Plottr.WordExportFix.Services
 
         private Document _document;
 
-        private const string PathToClientSecretJson = "path/to/client_secret.json"; //Get from Google Cloud Console
+        //Get from Google Cloud Console
+        private readonly string _pathToClientSecretJson =
+            $"{Windows.Storage.ApplicationData.Current.LocalFolder.Path}/path/to/client_secret.json";
 
         private const string User = "user";
 
@@ -54,7 +56,7 @@ namespace Plottr.WordExportFix.Services
 
                     UserCredential credential;
 
-                    await using (var stream = new FileStream(PathToClientSecretJson, FileMode.Open, FileAccess.Read))
+                    await using (var stream = new FileStream(_pathToClientSecretJson, FileMode.Open, FileAccess.Read))
                     {
                         var googleClientSecrets = await GoogleClientSecrets.FromStreamAsync(stream);
 
