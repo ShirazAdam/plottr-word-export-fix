@@ -7,6 +7,8 @@ public interface IGoogleDocs
 {
     bool Status { get; set; }
 
+    string ErrorMessage { get; set; }
+
     string FilePath { get; set; }
 
     WindowId WindowId { get; set; }

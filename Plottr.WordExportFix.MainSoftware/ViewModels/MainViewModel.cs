@@ -67,14 +67,14 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
         private async Task BrowseButton()
         {
             await _googleDocs.ReadCorruptFile();
-            ProgressTextBlock = _googleDocs.Status ? "File read..." : "Failed to read file...";
+            ProgressTextBlock = _googleDocs.Status ? "File read..." : $"Failed to read file... {_googleDocs.ErrorMessage}";
 
             if (!_googleDocs.Status) return;
 
             FileLocationTextBox = _googleDocs.FilePath;
 
             await _googleDocs.SaveFixedFile();
-            ProgressTextBlock = "Fixed file saved.";
+            ProgressTextBlock = _googleDocs.Status ? "Fixed file saved." : $"Failed to save file...{_googleDocs.ErrorMessage}";
         }
     }
 }

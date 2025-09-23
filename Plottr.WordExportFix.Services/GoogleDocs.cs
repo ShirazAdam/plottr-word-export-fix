@@ -7,6 +7,7 @@ using Microsoft.UI;
 using Microsoft.Windows.Storage.Pickers;
 using Plottr.WordExportFix.ServiceContracts;
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,7 +18,9 @@ namespace Plottr.WordExportFix.Services
     {
         public bool Status { get; set; }
 
-        public string FilePath { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+
+        public string FilePath { get; set; } = string.Empty;
 
         public WindowId WindowId { get; set; }
 
@@ -25,7 +28,7 @@ namespace Plottr.WordExportFix.Services
 
         private Document _document;
 
-        private const string PathToClientSecretJson = "path/to/client_secret.json";
+        private const string PathToClientSecretJson = "path/to/client_secret.json"; //Get from Google Cloud Console
 
         private const string User = "user";
 
@@ -36,7 +39,7 @@ namespace Plottr.WordExportFix.Services
             var openPicker = new FileOpenPicker(WindowId)
             {
                 SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
-                CommitButtonText = "Choose selected files",
+                CommitButtonText = "Choose file",
                 FileTypeFilter = { ".docx", ".doc" },
                 ViewMode = PickerViewMode.List,
             };
@@ -45,36 +48,47 @@ namespace Plottr.WordExportFix.Services
 
             if (result is not null)
             {
-                Status = true;
-                FilePath = result.Path;
-
-                UserCredential credential;
-
-                await using (var stream = new FileStream(PathToClientSecretJson, FileMode.Open, FileAccess.Read))
+                try
                 {
-                    var googleClientSecrets = await GoogleClientSecrets.FromStreamAsync(stream);
+                    FilePath = result.Path;
 
-                    credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
-                        googleClientSecrets.Secrets,
-                        [DocsService.Scope.Documents],
-                        User,
-                        CancellationToken.None,
-                        new FileDataStore(JsonToken, true));
+                    UserCredential credential;
+
+                    await using (var stream = new FileStream(PathToClientSecretJson, FileMode.Open, FileAccess.Read))
+                    {
+                        var googleClientSecrets = await GoogleClientSecrets.FromStreamAsync(stream);
+
+                        credential = await GoogleWebAuthorizationBroker.AuthorizeAsync(
+                            googleClientSecrets.Secrets,
+                            [DocsService.Scope.Documents],
+                            User,
+                            CancellationToken.None,
+                            new FileDataStore(JsonToken, true));
+                    }
+
+                    _service = new DocsService(new BaseClientService.Initializer
+                    {
+                        HttpClientInitializer = credential,
+                        ApplicationName = "Plottr Word Fix",
+                    });
+
+                    var document = await _service.Documents.Get(result.Path).ExecuteAsync(CancellationToken.None);
+
+                    _document = document;
+
+                    Status = true;
                 }
-
-                _service = new DocsService(new BaseClientService.Initializer
+                catch (Exception e)
                 {
-                    HttpClientInitializer = credential,
-                    ApplicationName = "Plottr Word Fix",
-                });
-
-                var document = await _service.Documents.Get(result.Path).ExecuteAsync(CancellationToken.None);
-
-                _document = document;
+                    Debug.WriteLine(e);
+                    ErrorMessage = e.ToString();
+                    Status = false;
+                }
             }
             else
             {
                 Status = false;
+                ErrorMessage = "No file selected";
             }
         }
 
@@ -84,34 +98,44 @@ namespace Plottr.WordExportFix.Services
             {
                 Status = false;
                 FilePath = string.Empty;
+                ErrorMessage = "File path does not exist";
                 return;
             }
 
             var extension = Path.GetExtension(FilePath);
 
-            var newDoc = new Document()
+            try
             {
-                DocumentId = FilePath!.Replace(extension!, $" (fixed at {DateTime.UtcNow:HHmmss-ddMMyyyy}){extension}"),
-                Body = _document.Body,
-                DocumentStyle = _document.DocumentStyle,
-                ETag = _document.ETag,
-                Title = $"{_document.Title} (Fixed)",
-                Footers = _document.Footers,
-                Footnotes = _document.Footnotes,
-                Headers = _document.Headers,
-                InlineObjects = _document.InlineObjects,
-                Lists = _document.Lists,
-                NamedStyles = _document.NamedStyles,
-                PositionedObjects = _document.PositionedObjects,
-                RevisionId = _document.RevisionId,
-                SuggestionsViewMode = _document.SuggestionsViewMode,
-                SuggestedDocumentStyleChanges = _document.SuggestedDocumentStyleChanges,
-                SuggestedNamedStylesChanges = _document.SuggestedNamedStylesChanges,
-                NamedRanges = _document.NamedRanges,
-                Tabs = _document.Tabs
-            };
+                var newDoc = new Document()
+                {
+                    DocumentId = FilePath!.Replace(extension!, $" (fixed at {DateTime.UtcNow:HHmmss-ddMMyyyy}){extension}"),
+                    Body = _document.Body,
+                    DocumentStyle = _document.DocumentStyle,
+                    ETag = _document.ETag,
+                    Title = $"{_document.Title} (Fixed)",
+                    Footers = _document.Footers,
+                    Footnotes = _document.Footnotes,
+                    Headers = _document.Headers,
+                    InlineObjects = _document.InlineObjects,
+                    Lists = _document.Lists,
+                    NamedStyles = _document.NamedStyles,
+                    PositionedObjects = _document.PositionedObjects,
+                    RevisionId = _document.RevisionId,
+                    SuggestionsViewMode = _document.SuggestionsViewMode,
+                    SuggestedDocumentStyleChanges = _document.SuggestedDocumentStyleChanges,
+                    SuggestedNamedStylesChanges = _document.SuggestedNamedStylesChanges,
+                    NamedRanges = _document.NamedRanges,
+                    Tabs = _document.Tabs
+                };
 
-            await _service.Documents.Create(newDoc).ExecuteAsync(CancellationToken.None);
+                await _service.Documents.Create(newDoc).ExecuteAsync(CancellationToken.None);
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(e);
+                ErrorMessage = e.ToString();
+                Status = false;
+            }
         }
     }
 }
