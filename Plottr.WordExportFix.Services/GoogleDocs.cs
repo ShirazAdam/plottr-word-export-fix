@@ -81,7 +81,7 @@ namespace Plottr.WordExportFix.Services
                 catch (Exception e)
                 {
                     Debug.WriteLine(e);
-                    ErrorMessage = e.ToString();
+                    ErrorMessage = $"Failed to initialise Google Docs service: {e}";
                     Status = false;
                 }
             }
@@ -133,7 +133,7 @@ namespace Plottr.WordExportFix.Services
             catch (Exception e)
             {
                 Debug.WriteLine(e);
-                ErrorMessage = e.ToString();
+                ErrorMessage = $"Failed to create a new Microsoft Word document locally using Google Docs service: {e}";
                 Status = false;
             }
         }
