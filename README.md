@@ -14,4 +14,4 @@ This software will only run on Windows 10/11 and requires WinUI 3/.NET 9.
 
 ## Notes
 
-This software easily be adapted to support other operating systems as the core logic are in WinUI 3 class libraries.
+This software easily be adapted to support other operating systems as the core logic is in WinUI 3 class libraries.
