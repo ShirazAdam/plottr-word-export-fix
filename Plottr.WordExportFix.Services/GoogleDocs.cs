@@ -19,6 +19,8 @@ namespace Plottr.WordExportFix.Services
 
         public string FilePath { get; set; }
 
+        public WindowId WindowId { get; set; }
+
         private DocsService _service;
 
         private Document _document;
@@ -31,11 +33,11 @@ namespace Plottr.WordExportFix.Services
 
         public async Task ReadCorruptFile()
         {
-            var openPicker = new FileOpenPicker(new WindowId())
+            var openPicker = new FileOpenPicker(WindowId)
             {
                 SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
                 CommitButtonText = "Choose selected files",
-                FileTypeFilter = { ".docx", ".doc" },
+                FileTypeFilter = { ".docx" },
                 ViewMode = PickerViewMode.List,
             };
 

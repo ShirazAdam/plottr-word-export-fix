@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Plottr.WordExportFix.MainSoftware.ViewModels;
+using WinUIEx;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -17,6 +18,10 @@ namespace Plottr.WordExportFix.MainSoftware
         {
             InitializeComponent();
             MainViewModel = App.Current.Services.GetRequiredService<MainViewModel>();
+            MainViewModel.WindowId = AppWindow.Id;
+
+            this.SetWindowSize(640, 480);
+            this.CenterOnScreen();
         }
     }
 }

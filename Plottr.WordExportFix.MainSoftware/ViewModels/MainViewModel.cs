@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.Input;
+using Microsoft.UI;
 using Plottr.WordExportFix.MainSoftware.Models;
 using Plottr.WordExportFix.ServiceContracts;
 using System.ComponentModel;
@@ -49,6 +50,8 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
         private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
+        public WindowId WindowId { get; set; }
+
         private MainModel _model = new();
 
         private readonly IGoogleDocs _googleDocs;
@@ -57,6 +60,8 @@ namespace Plottr.WordExportFix.MainSoftware.ViewModels
         {
             BrowseButtonCommand = new AsyncRelayCommand(BrowseButton);
             _googleDocs = googleDocs;
+            _googleDocs.WindowId = WindowId;
+
         }
 
         private async Task BrowseButton()
