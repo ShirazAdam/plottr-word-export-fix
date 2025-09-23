@@ -37,7 +37,7 @@ namespace Plottr.WordExportFix.Services
             {
                 SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
                 CommitButtonText = "Choose selected files",
-                FileTypeFilter = { ".docx" },
+                FileTypeFilter = { ".docx", ".doc" },
                 ViewMode = PickerViewMode.List,
             };
 
@@ -80,9 +80,18 @@ namespace Plottr.WordExportFix.Services
 
         public async Task SaveFixedFile()
         {
+            if (!Path.Exists(FilePath))
+            {
+                Status = false;
+                FilePath = string.Empty;
+                return;
+            }
+
+            var extension = Path.GetExtension(FilePath);
+
             var newDoc = new Document()
             {
-                DocumentId = FilePath.Replace(".docx", $" (fixed at {DateTime.UtcNow:HHmmss-ddMMyyyy}).docx"),
+                DocumentId = FilePath!.Replace(extension!, $" (fixed at {DateTime.UtcNow:HHmmss-ddMMyyyy}){extension}"),
                 Body = _document.Body,
                 DocumentStyle = _document.DocumentStyle,
                 ETag = _document.ETag,
